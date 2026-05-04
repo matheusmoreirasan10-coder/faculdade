@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanShop — Moda Urbana</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="store-page">
+
+  <!-- ===== HEADER ===== -->
+  <header class="store-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">UrbanShop</span>
+      </div>
+      <nav class="header-nav">
+        <a href="#">Início</a>
+        <a href="#">Produtos</a>
+        <a href="#">Sobre</a>
+      </nav>
+      <!-- Ícone do Carrinho com contador de itens -->
+      <button class="cart-btn" id="cartBtn" onclick="toggleCart()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Novidades 2025</p>
+      <h1 class="hero-title">Estilo que<br/><em>define</em> você</h1>
+      <p class="hero-sub">Moda urbana com atitude. Peças exclusivas para quem não passa despercebido.</p>
+      <a href="#produtos" class="btn-primary">Ver Coleção ↓</a>
+    </div>
+  </section>
+
+  <!-- ===== PRODUTOS ===== -->
+  <section class="products-section" id="produtos">
+    <div class="section-header">
+      <p class="section-eyebrow">Catálogo</p>
+      <h2 class="section-title">Produtos em Destaque</h2>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+      <!-- Produtos gerados pelo JS -->
+    </div>
+  </section>
+
+  <!-- ===== CARRINHO LATERAL (DRAWER) ===== -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-header">
+      <h3>Seu Carrinho</h3>
+      <button onclick="toggleCart()" class="cart-close">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <!-- Itens renderizados pelo JS -->
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span>Total:</span>
+        <span class="cart-total-value" id="cartTotalDisplay">R$ 0,00</span>
+      </div>
+      <button class="btn-checkout" id="checkoutBtn" onclick="finalizarCompra()">
+        Finalizar Compra →
+      </button>
+      <button class="btn-clear" onclick="limparCarrinho()">Esvaziar carrinho</button>
+    </div>
+  </aside>
+
+  <!-- ===== OVERLAY DE SUCESSO ===== -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+      <div class="success-icon">✓</div>
+      <h3>Compra Realizada!</h3>
+      <p>Gerando sua Nota Fiscal Eletrônica...</p>
+      <div class="success-loader"></div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="store-footer">
+    <p>© 2025 UrbanShop Comércio de Vestuário Ltda — CNPJ: 12.345.678/0001-90</p>
+    <p style="font-size:0.75rem;opacity:0.5;margin-top:4px;">⚠️ Sistema educacional — Simulação de NFC-e</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

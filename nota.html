@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFC-e — Nota Fiscal do Consumidor Eletrônica</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Bibliotecas para geração de PDF no navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="nota-page">
+
+  <!-- Botões de ação (não aparecem na impressão) -->
+  <div class="nota-actions no-print" id="notaActions">
+    <a href="index.html" class="btn-back">← Voltar à Loja</a>
+    <div class="action-buttons">
+      <button class="btn-print" id="btnGerarPDF" onclick="gerarPDF()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="btnPDFLabel">Baixar PDF</span>
+      </button>
+      <button class="btn-qr-mobile" onclick="mostrarQRMobile()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/>
+          <rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/>
+          <rect x="4" y="4" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/>
+          <rect x="4" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/>
+        </svg>
+        Visualizar via Celular
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CUPOM FISCAL (estilo térmico) ===== -->
+  <div class="nota-wrapper">
+    <div class="cupom" id="cupom">
+
+      <!-- Cabeçalho da nota -->
+      <div class="cupom-header">
+        <div class="cupom-logo-area">
+          <span class="cupom-logo-icon">⚡</span>
+          <strong class="cupom-loja-nome">URBANSHOP</strong>
+        </div>
+        <p class="cupom-razao">UrbanShop Comércio de Vestuário Ltda.</p>
+        <p class="cupom-cnpj">CNPJ: 12.345.678/0001-90</p>
+        <p class="cupom-ie">IE: 123.456.789.110</p>
+        <p class="cupom-end">Rua das Flores, 1200 — Centro</p>
+        <p class="cupom-end">São Paulo / SP — CEP: 01310-100</p>
+        <p class="cupom-fone">Tel: (11) 3456-7890</p>
+      </div>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Identificação -->
+      <div class="cupom-tipo">
+        <strong>NFC-e</strong> — NOTA FISCAL DE CONSUMIDOR ELETRÔNICA
+      </div>
+      <div class="cupom-numero-serie">
+        <span>Número: <strong id="nfceNumero">000001</strong></span>
+        <span>Série: <strong>001</strong></span>
+      </div>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Tabela de itens -->
+      <div class="cupom-section-title">ITENS DO PEDIDO</div>
+      <table class="cupom-tabela" id="cupomTabela">
+        <thead>
+          <tr>
+            <th class="col-desc">DESCRIÇÃO</th>
+            <th class="col-qtd">QTD</th>
+            <th class="col-unit">V.UNIT</th>
+            <th class="col-tot">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody id="cupomItens">
+          <!-- Itens inseridos pelo JS -->
+        </tbody>
+      </table>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Totais -->
+      <div class="cupom-totais">
+        <div class="cupom-total-row">
+          <span>Subtotal</span>
+          <span id="cupomSubtotal">R$ 0,00</span>
+        </div>
+        <div class="cupom-total-row">
+          <span>Desconto</span>
+          <span>R$ 0,00</span>
+        </div>
+        <div class="cupom-total-row cupom-total-final">
+          <span>TOTAL A PAGAR</span>
+          <span id="cupomTotal">R$ 0,00</span>
+        </div>
+        <div class="cupom-total-row">
+          <span>Forma Pagamento</span>
+          <span>Cartão de Débito</span>
+        </div>
+        <div class="cupom-total-row">
+          <span>Troco</span>
+          <span>R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Tributos -->
+      <div class="cupom-tributos">
+        <p>Tributos Totais Incidentes (Lei Fed. 12.741/2012)</p>
+        <p id="cupomTributos"><strong>R$ 0,00 (0,00%)</strong></p>
+      </div>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Data e hora -->
+      <div class="cupom-data-area">
+        <p>Emissão: <strong id="cupomDataHora">--/--/---- --:--:--</strong></p>
+      </div>
+
+      <!-- Chave de Acesso -->
+      <div class="cupom-chave-area">
+        <p class="cupom-chave-label">CHAVE DE ACESSO (NFC-e)</p>
+        <p class="cupom-chave" id="cupomChave">0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000</p>
+      </div>
+
+      <!-- QR Code -->
+      <div class="cupom-qr-area">
+        <p class="cupom-qr-label">Consulte pela Chave de Acesso em:</p>
+        <p class="cupom-qr-site">www.nfce.fazenda.sp.gov.br</p>
+        <div class="qr-box">
+          <img id="qrCodeImg" src="" alt="QR Code NFC-e" width="140" height="140" />
+        </div>
+        <p class="cupom-qr-instrucao">Aponte a câmera do seu celular</p>
+      </div>
+
+      <div class="cupom-divider">— — — — — — — — — — — — — — — — — —</div>
+
+      <!-- Rodapé legal -->
+      <div class="cupom-footer">
+        <p>Consulte a autenticidade desta NFC-e no portal da SEFAZ.</p>
+        <p>Protocolo de Autorização: <strong id="cupomProtocolo">000000000000000</strong></p>
+        <p style="margin-top:8px;">⚠️ DOCUMENTO SEM VALOR FISCAL — SIMULAÇÃO EDUCACIONAL</p>
+      </div>
+
+    </div><!-- /cupom -->
+  </div><!-- /nota-wrapper -->
+
+  <!-- Modal: "Visualizar via Celular" -->
+  <div class="modal-overlay" id="modalQR" onclick="fecharModalQR()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="fecharModalQR()">✕</button>
+      <h3 class="modal-title">📱 Visualizar via Celular</h3>
+      <p class="modal-sub">Escaneie o QR Code para abrir o PDF da NFC-e no seu celular.</p>
+
+      <!-- Status da geração do PDF -->
+      <p class="modal-qr-status" id="modalQrStatus">Gerando PDF...</p>
+
+      <div class="modal-qr">
+        <img id="modalQrImg" src="" alt="QR Code do PDF" width="220" height="220" />
+      </div>
+
+      <p class="modal-chave-label">Chave de Acesso:</p>
+      <p class="modal-chave" id="modalChave">—</p>
+
+      <!-- Botão de download alternativo -->
+      <button class="modal-btn-download" onclick="baixarPDFDoModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Baixar PDF diretamente
+      </button>
+
+      <div class="modal-sim-bar">
+        <div class="modal-sim-scan"></div>
+      </div>
+      <p style="font-size:0.7rem;opacity:0.4;margin-top:12px;">Simulação educacional — sem valor fiscal</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
